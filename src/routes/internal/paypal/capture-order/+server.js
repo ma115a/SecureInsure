@@ -1,10 +1,11 @@
+import { api } from '$lib/server/backend';
 import { json } from '@sveltejs/kit';
 
 export async function POST({ request, fetch }) {
     try {
         const body = await request.json();
 
-        const response = await fetch('https://localhost:8443/api/capture-order', {
+        const response = await fetch(api('/api/capture-order'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)

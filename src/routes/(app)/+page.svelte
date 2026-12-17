@@ -59,7 +59,7 @@
                     <!-- Prikaz u slučaju da nema podataka -->
                     <div class="stagger-item col-span-full p-12 rounded-[2.5rem] border border-dashed border-white/10 text-center">
                         <p class="text-slate-500 text-sm font-bold uppercase tracking-widest">You currently don't have any active policies</p>
-                        <a href="/policiess" class="text-blue-500 text-[10px] font-black uppercase mt-4 inline-block hover:underline">Check out available policies</a>
+                        <a href="/policies" class="text-blue-500 text-[10px] font-black uppercase mt-4 inline-block hover:underline">Check out available policies</a>
                     </div>
                 {/if}
         </div>

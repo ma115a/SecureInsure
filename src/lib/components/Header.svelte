@@ -32,9 +32,9 @@
                         Dashboard
                     </a>
                     <a 
-                        href="/policiess" 
+                        href="/policies" 
                         class="nav-link text-sm font-bold transition-all"
-                        class:active={$page.url.pathname === '/policiess'}
+                        class:active={$page.url.pathname === '/policies'}
                     >
                         Buy policies
                     </a>

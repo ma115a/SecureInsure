@@ -2,9 +2,14 @@ import { redirect } from '@sveltejs/kit'
 
 import jwt from 'jsonwebtoken'
 import { logSecurityEvent } from '$lib/server/siem';
+import { env } from '$env/dynamic/private';
 
-const JWT_SECRET = 'giga_secret'
-const BACKEND_URL = 'https://localhost:8443';
+const JWT_SECRET = env.JWT_SECRET
+import { BACKEND_URL } from '$lib/server/backend';
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+    throw new Error('JWT_SECRET must be set (and >= 32 chars) in SecureInsure/.env');
+}
 
 export async function handle({ event, resolve }) {
     let clientIp = '127.0.0.1';
@@ -65,14 +70,18 @@ export async function handle({ event, resolve }) {
 
     const originalFetch = event.fetch;
     event.fetch = (info, init) => {
-        const url = typeof info === 'string' ? info : info.url;
+        const url = info instanceof Request ? info.url : String(info);
 
         // Ako zahtjev ide prema našem Express serveru, dodajemo token
-        if (session && (url.includes(BACKEND_URL) || url.startsWith('/api'))) {
+        // i prosljeđujemo pravu IP adresu i user-agent klijenta (backend im vjeruje samo uz internal key)
+        if (url.startsWith(BACKEND_URL)) {
             const headers = new Headers(init?.headers);
-            if (!headers.has('Authorization')) {
+            if (session && !headers.has('Authorization')) {
                 headers.set('Authorization', `Bearer ${session}`);
             }
+            headers.set('X-Internal-Key', env.INTERNAL_API_KEY ?? '');
+            headers.set('X-Client-IP', clientIp);
+            headers.set('X-Client-UA', event.request.headers.get('user-agent') ?? 'unknown');
             init = { ...init, headers };
         }
         return originalFetch(info, init);
@@ -101,6 +110,8 @@ export async function handle({ event, resolve }) {
     response.headers.set('X-Frame-Options', 'DENY');
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    // The site is HTTPS-only (plain HTTP is redirected): tell browsers to never use HTTP for it again
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     // Consider adding a Content-Security-Policy (CSP) if you are not using one.
     // CSP can be complex to configure correctly and may break parts of your app
     // if not done carefully. Example:

@@ -1,34 +1,14 @@
+import { error } from '@sveltejs/kit';
+import { api } from '$lib/server/backend';
 
+export async function load({ fetch }) {
+    const response = await fetch(api('/api/user/policies'));
 
-
-
-export async function load({ locals, fetch }) {
-
-    try {
-        const response = await fetch('/api/user/policies')
-
-
-        if (!response.ok) {
-            throw new Error("FETCH Error")
-        }
-
-
-        const responseData = await response.json()
-        const policies = responseData.policies
-        // console.log(responseData)
-
-        return {
-            policies
-        }
-    } catch (error) {
-        console.log(error)
-        throw fail(500, {
-            message: 'Could not load policies',
-            error: error instanceof Error ? error.message : String(error)
-        })
-
+    if (!response.ok) {
+        console.error('User policies load failed:', response.status);
+        throw error(response.status === 401 ? 401 : 500, 'Could not load your policies');
     }
 
-
-
+    const { policies } = await response.json();
+    return { policies };
 }

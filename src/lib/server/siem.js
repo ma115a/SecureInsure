@@ -1,5 +1,5 @@
-
-const BACKEND_URL = 'https://localhost:8443';
+import { api } from '$lib/server/backend';
+import { env } from '$env/dynamic/private';
 
 /**
  * Logs a security event by sending it to the Express backend.
@@ -36,10 +36,11 @@ export async function logSecurityEvent({ fetcher, type, user, ip, severity = 'IN
     try {
         const fetchToUse = fetcher || fetch; // Use provided fetcher or global fetch as fallback
 
-        const response = await fetchToUse(`/api/siem/log`, {
+        const response = await fetchToUse(api('/api/siem/log'), {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Internal-Key': env.INTERNAL_API_KEY ?? ''
             },
             body: JSON.stringify(logEntry)
         });

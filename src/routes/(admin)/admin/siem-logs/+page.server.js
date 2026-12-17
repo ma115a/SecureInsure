@@ -1,31 +1,14 @@
-
-import { fail } from '@sveltejs/kit'
-
-
+import { error } from '@sveltejs/kit';
+import { api } from '$lib/server/backend';
 
 export async function load({ fetch }) {
-    try {
-        const response = await fetch('/api/siem/logs')
+    const response = await fetch(api('/api/siem/logs'));
 
-
-        if (!response.ok) {
-            throw new Error("HTTPS error")
-        }
-
-
-        const responseData = await response.json()
-
-        const logs = responseData.logs
-
-        return {
-            logs
-        }
-
-    } catch (error) {
-        console.log(eror)
-        throw fail(500, {
-            message: 'Could not load policies',
-            error: error instanceof Error ? error.message : String(error)
-        })
+    if (!response.ok) {
+        console.error('SIEM logs load failed:', response.status);
+        throw error(500, 'Could not load SIEM logs');
     }
+
+    const { logs } = await response.json();
+    return { logs };
 }

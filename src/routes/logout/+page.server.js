@@ -8,7 +8,7 @@ export const actions = {
             let ip = '127.0.0.1';
             try {
                  ip = getClientAddress();
-            } catch (e) {
+            } catch {
                 // Fallback
             }
 
